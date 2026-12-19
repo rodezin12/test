@@ -1,0 +1,42 @@
+name: PokeGio overlay Android
+on:
+  push:
+    branches: ['pokegio-overlay-teste-20261219']
+    paths: ['build-android.sh', 'android/**', '.github/workflows/overlay-android.yml']
+permissions:
+  contents: read
+concurrency:
+  group: overlay-android-test
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Conferir o SDK e o JDK
+        run: |
+          set -eu
+          java -version
+          ls "$ANDROID_HOME/build-tools" "$ANDROID_HOME/platforms"
+      - name: Compilar e verificar o APK
+        if: hashFiles('build-android.sh') != ''
+        run: bash build-android.sh
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('dist/*.apk') != ''
+        with:
+          name: PokeGio-Overlay-Android
+          path: dist/*
+          if-no-files-found: error
+      - name: Disponibilizar o APK de teste
+        if: hashFiles('dist/*.apk') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          TAG="overlay-teste-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$TAG" dist/*.apk dist/*.sha256 --target "$GITHUB_SHA" --prerelease --title "PokeGio Overlay 0.1 • teste Android" --notes "Aplicativo independente de demonstração. O APK de teste tem assinatura descartável. Para instalar outra compilação, remova antes a versão de teste anterior. Confira o arquivo SHA-256 antes de instalar."
