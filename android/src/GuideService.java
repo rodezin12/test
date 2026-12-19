@@ -17,7 +17,7 @@ public final class GuideService extends Service {
     static final String CHANNEL="guia";
     final Handler ui=new Handler(Looper.getMainLooper());
     private final Runnable collapse=()->mode(Zones.IDLE);
-    private final Runnable hold=()->{if(mode==Zones.IDLE && !moving){held=true;view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);setScene(!battle);}};
+
     private WindowManager wm;
     private WindowManager.LayoutParams lp;
     private SharedPreferences pref;
@@ -29,6 +29,7 @@ public final class GuideService extends Service {
     private int origX,origY;
     private Zones.Box box;
     private Context winContext;
+    private final Runnable hold=()->{if(mode==Zones.IDLE && !moving){held=true;view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);setScene(!battle);}};
     private final String[] spots={"Centro","Canal","Ginásio"};
     private final String[][] city={{"Confirme","a cidade"},{"Abra o mapa","e veja a rota"},{"Confira","a equipe"},{"Mude para","Batalha"}};
     private final String[][] fight={{"Confira","os alvos"},{"Veja o HP","da equipe"},{"Selecione","o golpe"},{"Confira","o resultado"}};
