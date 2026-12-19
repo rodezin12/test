@@ -23,8 +23,14 @@ jobs:
           set -eu
           java -version
           ls "$ANDROID_HOME/build-tools" "$ANDROID_HOME/platforms"
+      - name: Obter e conferir a prévia já assinada para repetir o teste
+        if: startsWith(github.event.head_commit.message, 'Testar APK publicado')
+        run: |
+          mkdir -p dist
+          curl --fail --location --retry 3 --output dist/PokeGio-Overlay-0.1.0-teste.apk 'https://github.com/rodezin12/test/releases/download/overlay-teste-50504573348-1/PokeGio-Overlay-0.1.0-teste.apk'
+          echo '82a806089dab5748f98388cd51329043a18ea00ee26f5ccc915e9b33afe1982b  dist/PokeGio-Overlay-0.1.0-teste.apk' | sha256sum -c -
       - name: Compilar e verificar o APK
-        if: hashFiles('build-android.sh') != ''
+        if: "!startsWith(github.event.head_commit.message, 'Testar APK publicado')"
         run: bash build-android.sh
       - uses: actions/upload-artifact@v4
         if: hashFiles('dist/*.apk') != ''
@@ -33,7 +39,7 @@ jobs:
           path: dist/*
           if-no-files-found: error
       - name: Disponibilizar o APK de teste
-        if: hashFiles('dist/*.apk') != ''
+        if: hashFiles('dist/*.sha256') != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
