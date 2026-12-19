@@ -1,0 +1,44 @@
+name: Pacote ZIP do APK assinado 0.1.1
+on:
+  push:
+    branches: ['pokegio-overlay-teste-20261219']
+    paths: ['.github/workflows/overlay-zip-011.yml']
+permissions:
+  contents: read
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: write
+    env:
+      REPO: rodezin12/test
+      TAG: overlay-teste-50505448625-1
+      APK: PokeGio-Overlay-0.1.1-teste.apk
+      ZIP: PokeGio-Overlay-0.1.1-teste.zip
+      SHA256: 14c6c1065d800ee8dba24b822d36aa9b018db09c5e2483807ad0d64341efba80
+    steps:
+      - name: Baixar e verificar o APK que passou nos testes
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 "https://github.com/$REPO/releases/download/$TAG/$APK" -o "$APK"
+          echo "$SHA256  $APK" | sha256sum -c -
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$APK"
+          zip -X -j "$ZIP" "$APK"
+          unzip -t "$ZIP"
+      - name: Adicionar apenas o ZIP à versão existente
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name' | grep -Fxq "$ZIP"; then
+            gh release upload "$TAG" "$ZIP" --repo "$REPO"
+          fi
+      - name: Validar download público sem login e conteúdo extraído
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 4 --retry-all-errors "https://github.com/$REPO/releases/download/$TAG/$ZIP" -o copy.zip
+          test "$(unzip -Z1 copy.zip)" = "$APK"
+          unzip -p copy.zip "$APK" | cmp - "$APK"
+          sha256sum copy.zip
+          echo 'ZIP público conferido. APK original sem alterações.'
