@@ -18,7 +18,7 @@ jar cf "$WD/app.jar" -C "$WD/classes" .
 "$BT/d8" --lib "$JAR" --min-api 26 --output "$WD/dex" "$WD/app.jar"
 zip -q -j "$WD/unsigned.apk" "$WD/dex/classes.dex"
 "$BT/zipalign" -f 4 "$WD/unsigned.apk" "$WD/aligned.apk"
-APK=PokeGio-Overlay-0.1.0-teste.apk
+APK=PokeGio-Overlay-0.1.1-teste.apk
 export KEY_PASS="$(openssl rand -hex 24)"
 keytool -genkeypair -keystore "$WD/test.p12" -alias teste -storepass:env KEY_PASS -keypass:env KEY_PASS -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=PokeGio Overlay Test" -noprompt
 "$BT/apksigner" sign --ks "$WD/test.p12" --ks-pass env:KEY_PASS --ks-key-alias teste --v4-signing-enabled false --out "dist/$APK" "$WD/aligned.apk"

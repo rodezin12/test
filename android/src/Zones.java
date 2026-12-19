@@ -10,18 +10,26 @@ final class Zones {
         boolean contains(Box b){return b.x>=x && b.y>=y && b.x+b.w<=x+w && b.y+b.h<=y+h;}
     }
     static int clamp(int value,int a,int b){return Math.max(a,Math.min(value,b));}
-    static Box allowed(int w,int h,int mode,boolean battle){
-        if(mode<=MENU)return rect(w,h,184,140,308,374);
-        return battle?rect(w,h,50,92,304,476):rect(w,h,186,140,534,378);
+    static Box allowed(int w,int h,int mode,boolean battle,int cutout,float density){
+        Box a=mode<=MENU?rect(w,h,184,140,308,374):
+             (battle?rect(w,h,50,92,304,476):rect(w,h,186,140,534,378));
+        // The cutout only clips the available area. It must never shift the HUD anchors.
+        int minX=cutout+Math.round(4*density);
+        if(mode>MENU && battle && a.x+a.w-Math.max(a.x,minX)<Math.round(96*density)){
+            // The wider fallback starts below the enemy HP bars, above FIGHT.
+            a=rect(w,h,50,216,362,476);
+        }
+        int x=Math.max(a.x,minX);
+        return new Box(x,a.y,Math.max(0,a.x+a.w-x),a.h);
     }
     static Box rect(int w,int h,int l,int t,int r,int b){
         int x=Math.round(w*l/1600f),y=Math.round(h*t/720f);
         return new Box(x,y,Math.round(w*r/1600f)-x,Math.round(h*b/720f)-y);
     }
     static Box place(int w,int h,float density,int mode,boolean battle,boolean large,
-            float fx,float fy){
+            float fx,float fy,int cutout){
         if(w<=h || h<1)return null;
-        Box safe=allowed(w,h,mode,battle);
+        Box safe=allowed(w,h,mode,battle,cutout,density);
         int dp48=Math.round(48*density);
         int width,height;
         if(mode<=MENU){

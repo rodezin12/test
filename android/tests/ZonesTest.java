@@ -7,11 +7,12 @@ public final class ZonesTest {
         int cases=0;
         for(int[] screen:sizes){
             int w=screen[0],h=screen[1];float d=screen[2];
+            for(int notch:new int[]{0,Math.round(24*d),Math.round(41*d)})
             for(int scene=0;scene<2;scene++)for(int mode=0;mode<4;mode++)
             for(boolean large:new boolean[]{false,true})for(float x:new float[]{-1f,0f,.5f,1f,2f})
             for(float y:new float[]{-1f,0f,.89f,1f,2f}){
-                Zones.Box box=Zones.place(w,h,d,mode,scene==1,large,x,y);
-                check(box!=null && Zones.allowed(w,h,mode,scene==1).contains(box));
+                Zones.Box box=Zones.place(w,h,d,mode,scene==1,large,x,y,notch);
+                check(box!=null && Zones.allowed(w,h,mode,scene==1,notch,d).contains(box) && box.x>=notch);
                 for(int[] blocker:fixed[scene]){
                     Zones.Box area=Zones.rect(w,h,blocker[0],blocker[1],blocker[2],blocker[3]);
                     check(!box.intersects(area));
@@ -20,8 +21,8 @@ public final class ZonesTest {
                 if(mode>=Zones.GUIDE)check(box.w>=96*d && box.h>=96*d);
                 cases++;
             }
-            check(Zones.place(h,w,d,0,false,false,0,0)==null);
+            check(Zones.place(h,w,d,0,false,false,0,0,0)==null);
         }
-        System.out.println("OK: "+cases+" geometry cases, 6 landscape resolutions, portrait hidden.");
+        System.out.println("OK: "+cases+" geometry cases, 6 landscape resolutions, 3 cutout widths, portrait hidden.");
     }
 }

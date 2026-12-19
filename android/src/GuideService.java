@@ -24,7 +24,7 @@ public final class GuideService extends Service {
     private SurfaceViewPanel view;
     private boolean attached,battle,large,held,moving;
     boolean stopping;
-    private int mode=Zones.IDLE, sw,sh,offX,offY,guide,map;
+    private int mode=Zones.IDLE, sw,sh,cutout,guide,map;
     private float density,downX,downY;
     private int origX,origY;
     private Zones.Box box;
@@ -117,11 +117,11 @@ public final class GuideService extends Service {
         render();
     }
     private void measureDisplay(){
-        offX=offY=0;density=winContext.getResources().getDisplayMetrics().density;
+        cutout=0;density=winContext.getResources().getDisplayMetrics().density;
         if(Build.VERSION.SDK_INT>=30){
             WindowMetrics metrics=wm.getCurrentWindowMetrics();Rect r=metrics.getBounds();
             Insets edges=metrics.getWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.displayCutout());
-            offX=edges.left;offY=edges.top;sw=r.width()-offX-edges.right;sh=r.height()-offY-edges.bottom;
+            cutout=edges.left;sw=r.width();sh=r.height();
         }else{
             Point pt=new Point();wm.getDefaultDisplay().getRealSize(pt);sw=pt.x;sh=pt.y;
         }
@@ -134,19 +134,19 @@ public final class GuideService extends Service {
             measureDisplay();
             String name=key();
             box=Zones.place(sw,sh,density,mode,battle,large,pref.getFloat(name+"x",.5f),
-                 pref.getFloat(name+"y",mode<=Zones.MENU?.89f:.5f));
+                 pref.getFloat(name+"y",mode<=Zones.MENU?.89f:.5f),cutout);
             if(box==null){detach();return;}
             updateBox();
             view.setContentDescription(mode==Zones.IDLE?"PokeGio, abrir atalhos. Segure para trocar o perfil.":mode==Zones.MENU?"Guia em cima, mapa embaixo.":mode==Zones.MAP?"Mapa de Sootopolis":"Guia do jogo");
         }catch(RuntimeException e){fail(e);}
     }
     private void updateBox(){
-        lp.width=box.w;lp.height=box.h;lp.x=box.x+offX;lp.y=box.y+offY;
+        lp.width=box.w;lp.height=box.h;lp.x=box.x;lp.y=box.y;
         if(!attached){wm.addView(view,lp);attached=true;}else wm.updateViewLayout(view,lp);
         view.invalidate();
     }
     private void drag(float x,float y,boolean save){
-        Zones.Box safe=Zones.allowed(sw,sh,mode,battle);
+        Zones.Box safe=Zones.allowed(sw,sh,mode,battle,cutout,density);
         int dx=safe.w-box.w,dy=safe.h-box.h;
         int nx=Zones.clamp(origX+Math.round(x-downX),safe.x,safe.x+dx);
         int ny=Zones.clamp(origY+Math.round(y-downY),safe.y,safe.y+dy);

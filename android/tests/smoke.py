@@ -45,13 +45,13 @@ def box(label):
 tap(*node("Testar aqui"))
 wait(1)
 x,y,w,h=box("compact")
-assert w==h
+assert w==h and x>=267 and x+w<=477 and y+h<585
 tap(x+w*.5,y+h*.5)
 a,b,c,d=box("menu")
-assert d>h
+assert d>h and a+c<=477 and b+d<585
 tap(a+c*.5,b+d*.25)
 gx,gy,gw,gh=box("guide")
-assert gw>c
+assert gw>c and gx>=267 and gy>=198 and gy+gh<585
 tap(gx+gw*.76,gy+gh-65)
 tap(gx+gw*.24,gy+gh-65)
 tap(gx+gw*.24,gy+38)
@@ -67,11 +67,18 @@ tap(x+w/2,y+h/2)
 a,b,c,d=box("battle shortcuts")
 tap(a+c/2,b+d*.75)
 mx,my,mw,mh=box("battle map")
-assert mw<gw and mh>gh
+assert mw<gw and mh>gh and mx+mw<=477 and my+mh<750
 tap(mx+mw*.75,my+mh-65)
 tap(*node("Testar toque no fundo"))
 node("Toques recebidos")
 print("OK: touch reached the underlying activity with the battle map open.")
+tap(mx+mw-48,my+48)
+x,y,w,h=box("collapsed after battle map")
+shell("input","swipe",x+w//2,y+h//2,1900,850,350)
+wait()
+dx,dy,dw,dh=box("clamped after drag")
+assert dx+dw<=477 and dy+dh<585 and (dx!=x or dy!=y)
+print("OK: a drag into the game field stayed inside the shared safe region.")
 tap(*node("Voltar ao painel"))
 tap(*node("Desligar overlay"))
 wait(1)

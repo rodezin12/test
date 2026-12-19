@@ -1,4 +1,4 @@
-# PokeGio Overlay · 0.1.0 de teste
+# PokeGio Overlay · 0.1.1 de teste
 
 Aplicativo independente para testar a posição de um guia flutuante sobre o PokeMMO em paisagem. Requer Android 8 ou mais recente, suporte a sobreposição e permissão para exibir sobre outros apps. Não inclui o banco de dados do PokeGio. Não usa internet, leitura da tela, acessibilidade ou automação de comandos.
 
