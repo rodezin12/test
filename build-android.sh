@@ -13,7 +13,7 @@ javac -d "$WD/tests" android/src/Zones.java android/tests/ZonesTest.java
 java -cp "$WD/tests" br.com.pokegio.overlay.teste.ZonesTest
 "$BT/aapt2" compile --dir android/res -o "$WD/resources.zip"
 "$BT/aapt2" link -I "$JAR" --manifest android/AndroidManifest.xml --java "$WD/generated" -o "$WD/unsigned.apk" "$WD/resources.zip"
-javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$JAR" -d "$WD/classes" android/src/*.java "$WD/generated/br/com/pokegio/overlay/teste/R.java"
+javac -encoding UTF-8 --release 8 -classpath "$JAR" -d "$WD/classes" android/src/*.java "$WD/generated/br/com/pokegio/overlay/teste/R.java"
 jar cf "$WD/app.jar" -C "$WD/classes" .
 "$BT/d8" --lib "$JAR" --min-api 26 --output "$WD/dex" "$WD/app.jar"
 zip -q -j "$WD/unsigned.apk" "$WD/dex/classes.dex"
